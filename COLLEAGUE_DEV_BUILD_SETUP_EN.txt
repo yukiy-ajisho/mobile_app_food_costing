@@ -1,0 +1,111 @@
+# For Teammates: Steps to Run Dev Client on an iOS Device
+
+Target repository:
+/Users/yukiy/ajisho-projects/mobile_app_food_costing
+
+Project assumptions:
+- `ios/` and `android/` are not tracked in Git (excluded by `.gitignore`)
+- So it is normal that `ios/` does not exist right after clone
+- On first setup, each developer must run `npx expo run:ios --device` on their own Mac to generate native files, sign, and install to device
+
+==================================================
+1. Prerequisites (Teammate PC)
+==================================================
+- Install Xcode (launch it at least once)
+- Install Node.js / npm
+- Turn ON Developer Mode on iPhone
+- Prepare a USB cable (USB is recommended for first setup)
+
+1-1. Xcode initial setup (do this first)
+- Xcode > Settings > Accounts:
+  - Add Apple ID (Sign in)
+  - Confirm your Personal Team (or company Team) appears in Team list
+- Xcode > Settings > Components:
+  - Install Platform Support / Simulator Runtime for your target iOS version
+  - If missing, you may get "platform not installed" type errors at build time
+- Xcode > Settings > Locations:
+  - Set Command Line Tools to the latest installed Xcode
+
+1-2. Device connection checks
+- When connecting iPhone, allow "Trust This Computer"
+- After enabling Developer Mode on iPhone, complete reboot and final enable flow
+- After first install, if needed:
+  - iPhone Settings > Privacy & Security > Developer Mode
+  - iPhone Settings > General > VPN & Device Management (trust developer app)
+
+==================================================
+2. Get source code
+==================================================
+1) Clone the repository
+
+    git clone https://github.com/yukiy-ajisho/mobile_app_food_costing.git
+    cd mobile_app_food_costing
+
+2) Move to project root
+
+  cd /Users/<your-username>/<clone-location>/mobile_app_food_costing
+
+==================================================
+3. Install dependencies
+==================================================
+  npm install
+
+==================================================
+4. Create environment file (required)
+==================================================
+- Create `.env` based on `.env.example`
+- Receive actual values from team through a secure channel
+- Do not commit `.env` to Git
+
+==================================================
+5. First time: Install app to physical device
+==================================================
+1) Connect iPhone to Mac
+2) Run:
+
+  npx expo run:ios --device
+
+Notes:
+- This command generates `ios/` locally
+- If Xcode signing error appears, open `ios/mobileappfoodcosting.xcworkspace` in Xcode,
+  then set Team in Signing & Capabilities (turn ON Automatically manage signing)
+
+==================================================
+6. Start development server (JS delivery)
+==================================================
+Run in another terminal:
+
+  npx expo start --dev-client --lan
+
+If LAN is unstable:
+
+  npx expo start --dev-client --tunnel
+
+==================================================
+7. Connect on device
+==================================================
+- Open Dev Client app on iPhone
+- Connect to running Metro server (from command above) and verify app behavior
+
+==================================================
+8. Which command to use and when
+==================================================
+- `npx expo run:ios --device`
+  - Rebuilds native side and installs to physical device
+  - Required for first setup
+  - Also required again after native dependency/plugin changes
+
+- `npx expo start --dev-client --lan`
+  - Starts JS dev server (hot reload flow)
+  - Used in daily development
+
+==================================================
+9. Common issues
+==================================================
+- Signing errors:
+  - Team not set / auto signing OFF / device trust not completed
+- "No development servers found":
+  - Metro not running / network mismatch (try `--tunnel`)
+- `.env` related auth errors:
+  - Missing values or typo in `.env`
+

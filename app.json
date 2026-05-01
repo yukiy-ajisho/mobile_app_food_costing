@@ -2,6 +2,7 @@
   "expo": {
     "name": "mobile_app_food_costing",
     "slug": "mobile_app_food_costing",
+    "scheme": "mobile-app-food-costing",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,7 +14,11 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ajisho.mobilefoodcosting",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,10 +26,51 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.ajisho.mobilefoodcosting",
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "生体認証を使ってアプリを保護します。"
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.3366450578-4nj0ktbrqgmnihl3gbtpglvtbem75ntd"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "インボイス写真の選択に使用します。",
+          "cameraPermission": "インボイスの撮影に使用します。"
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "書類スキャンのためにカメラを使用します。"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fa258b14-a711-4180-a35a-3d03f278070a"
+      }
+    },
+    "owner": "yukiy"
   }
 }

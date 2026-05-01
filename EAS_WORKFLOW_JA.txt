@@ -1,0 +1,327 @@
+EAS / App Store Connect 完全運用ドキュメント（日本語）
+対象: /Users/yukiy/ajisho-projects/mobile_app_food_costing
+最終更新: 2026-04-21
+
+==================================================
+0. 目的
+==================================================
+このドキュメントは、以下を一貫して実施するための運用手順です。
+
+- Expo / EAS 初期セットアップ
+- Dev Client 開発
+- 内部配布（preview）
+- TestFlight 配布
+- App Store 提出
+- Apple Developer Program / App Store Connect 必須設定
+- IAP（アプリ内課金）準備
+
+
+==================================================
+1. 前提条件
+==================================================
+1-1. 開発環境
+- Node.js / npm
+- Xcode（iOS対応時）
+- Git
+
+1-2. アカウント
+- Expo アカウント
+- Apple ID
+- Apple Developer Program（有料）加入済み
+- App Store Connect 権限（App Manager 以上推奨）
+
+1-3. このプロジェクトの固定値（変更注意）
+- ios.bundleIdentifier: com.ajisho.mobilefoodcosting
+- android.package: com.ajisho.mobilefoodcosting
+- expo.scheme: mobile-app-food-costing
+
+
+==================================================
+2. Expo / EAS 初期セットアップ
+==================================================
+2-1. Expo アカウント作成
+- https://expo.dev/signup
+- メール認証完了
+- https://expo.dev にログイン確認
+
+2-2. EAS CLI
+  npm i -g eas-cli
+  eas login
+  eas whoami
+
+2-3. プロジェクト紐付け
+  cd /Users/yukiy/ajisho-projects/mobile_app_food_costing
+  eas init
+
+期待結果:
+- Expo Dashboard 上に project が紐付く
+- app.json / app.config に projectId が反映される
+
+
+==================================================
+3. eas.json 設計
+==================================================
+3-1. ひな形作成
+  eas build:configure
+
+3-2. 推奨プロファイル
+- development: Dev Client 用
+- preview: 内部配布用
+- production: TestFlight / App Store 用
+
+3-3. 例
+{
+  "cli": {
+    "version": ">= 12.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
+
+補足:
+- preview（internal distribution）と TestFlight は別経路
+- TestFlight は production build を submit して利用
+
+
+==================================================
+4. Environment Variables（Expo Dashboard）
+==================================================
+場所:
+Expo Dashboard > Project > Settings > Environment Variables
+
+このプロジェクトで最低限登録:
+- EXPO_PUBLIC_SUPABASE_URL
+- EXPO_PUBLIC_SUPABASE_ANON_KEY
+- EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+- EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+
+注意:
+- EXPO_PUBLIC_ はアプリに埋め込まれる公開値
+- 秘密値は EXPO_PUBLIC_ を付けない
+
+
+==================================================
+5. Apple Developer Program 側の必須設定
+==================================================
+5-1. Membership
+- Apple Developer Program が Active であること
+
+5-2. Identifiers / Certificates / Profiles
+- App ID（bundle identifier）作成/確認
+- 必要な Capabilities を App ID と一致させる
+- 証明書失効がないことを確認
+
+5-3. 実機開発時
+- iPhone の開発者モード ON
+- Developer App 信頼を完了
+
+
+==================================================
+6. App Store Connect 側の必須設定
+==================================================
+6-1. アプリ作成
+App Store Connect > My Apps > + > New App
+- Bundle ID は app.json と一致
+- SKU を決定（変更不可）
+
+6-2. 契約/税務/銀行
+App Store Connect > Agreements, Tax, and Banking
+- Paid Applications 契約を Active
+- 税務情報入力
+- 銀行口座登録（有料/IAPで必須）
+
+6-3. 権限
+- 提出担当に App Manager 以上の権限
+
+
+==================================================
+7. EAS Credentials（iOS）
+==================================================
+確認:
+  eas credentials
+
+確認項目:
+- Apple Team が正しい
+- iOS Distribution Certificate が有効
+- Provisioning Profile が bundle identifier と一致
+
+
+==================================================
+8. ビルド運用
+==================================================
+8-1. Dev Client（開発）
+  eas build --platform ios --profile development
+
+8-2. 内部配布（preview）
+  eas build --platform ios --profile preview
+
+8-3. 本番対象（production）
+  eas build --platform ios --profile production
+
+
+==================================================
+9. TestFlight 運用フロー
+==================================================
+9-1. production build 作成
+  eas build --platform ios --profile production
+
+9-2. App Store Connect へ送信
+  eas submit --platform ios --profile production
+
+9-3. TestFlight で配布
+App Store Connect > TestFlight
+- Processing 完了後に配布可能
+- Internal Testing: すぐ配布可
+- External Testing: 初回は審査が入る場合あり
+
+9-4. テスター追加
+- Internal: App Store Connect ユーザー
+- External: メール招待 / 公開リンク
+
+
+==================================================
+10. App Store 提出フロー（本番）
+==================================================
+10-1. Metadata 準備
+- アプリ名
+- 説明文
+- スクリーンショット
+- キーワード
+- サポートURL
+- プライバシーポリシーURL
+- カテゴリ
+
+10-2. Compliance
+- Export Compliance
+- Age Rating
+- Privacy Nutrition Labels
+- ATT（必要時）
+
+10-3. リリース設定
+- Manual / Automatic Release を選択
+- 審査提出
+
+
+==================================================
+11. In-App Purchase（IAP）手順
+==================================================
+11-1. 事前条件
+- Paid Applications 契約 Active
+- Tax / Banking 完了
+
+11-2. IAP 作成
+App Store Connect > 対象アプリ > In-App Purchases
+- Product ID 決定（変更不可）
+- 種別（Consumable / Non-Consumable / Subscription）
+- 価格 / ローカライズ設定
+
+11-3. テスト
+- Sandbox テスター作成
+- 実機で Sandbox 決済確認
+
+11-4. 審査
+- 初回 IAP はアプリ審査時に同時審査されることが多い
+- 必要ならレビューノートにテスト手順記載
+
+
+==================================================
+12. 日々の開発フロー
+==================================================
+12-1. ネイティブ変更あり
+- 依存追加 / plugin 変更など
+- ローカル実機更新: npx expo run:ios --device
+- 配布確認が必要なら: eas build --platform ios --profile development
+
+12-2. JS変更のみ
+- npx expo start --dev-client --lan
+- LAN不安定なら: npx expo start --dev-client --tunnel
+
+使い分け:
+- run:ios はローカルネイティブ再ビルド
+- eas build はクラウド成果物作成
+
+
+==================================================
+13. このプロジェクト固有メモ
+==================================================
+- Google Sign-In: signInWithIdToken 構成
+- Supabase Google Provider: Skip nonce check 前提
+- iOS URL Scheme は app.json 設定済み
+- Face ID/指紋ロック実装済み
+- 生体認証初回提案は一度のみ表示
+
+
+==================================================
+14. よくあるエラーと対処
+==================================================
+14-1. "No development servers found"
+- Metro未起動 / ネットワーク不一致 / LAN制限
+- 対処: --tunnel
+
+14-2. 実機起動時 Security エラー
+- Developer Mode 未設定
+- Developer App 未信頼
+- 証明書/プロビジョニング不整合
+
+14-3. xcodebuild code signing エラー
+- Team不一致
+- 証明書失効
+- Bundle ID 重複
+
+14-4. EASで env 未反映
+- Dashboard未登録
+- profile側の参照設定ミス
+
+14-5. submit 失敗
+- App Store Connect 権限不足
+- 契約/税務/銀行未完了
+- 認証情報（Apple ID/API Key）不備
+
+
+==================================================
+15. コマンド早見表
+==================================================
+# ログイン
+eas login
+eas whoami
+
+# 紐付け
+eas init
+
+# eas.json ひな形
+eas build:configure
+
+# iOS build
+eas build --platform ios --profile development
+eas build --platform ios --profile preview
+eas build --platform ios --profile production
+
+# 提出（TestFlight / App Store Connect）
+eas submit --platform ios --profile production
+
+# 認証情報確認
+eas credentials
+
+
+==================================================
+16. 推奨導入順（最短）
+==================================================
+1) app.json の固定値確認
+2) eas init + eas.json 作成
+3) Dashboard env 登録
+4) preview build を1本通す
+5) production build + submit で TestFlight 配布
+6) 運用安定後に CI/workflows 追加
